@@ -41,8 +41,8 @@ try {
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
         $notifications[] = array(
             "id" => $row['id'],
-            "title" => $row['title'],
-            "message" => $row['message'],
+            "title" => htmlspecialchars_decode($row['title'] ?? '', ENT_QUOTES),
+            "message" => htmlspecialchars_decode($row['message'] ?? '', ENT_QUOTES),
             "type" => $row['type'],
             "status" => $row['status'],
             "related_booking_id" => $row['related_booking_id'],
