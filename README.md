@@ -239,4 +239,26 @@ For issues and questions:
 
 ## License
 
-This project is part of the Eventra ESRS system. 
+This project is part of the Eventra ESRS system.  
+
+## Development Team
+
+Eventra was collaboratively designed and developed by a team of four Computer Science and Technology undergraduates at Uva Wellassa University of Sri Lanka.
+
+The team worked together to develop a web-based university event and venue management system, supporting event planning, venue reservations, booking management, and approval workflows.
+
+### Team Members
+
+- [Fathima Ismiya](https://github.com/IsmiyaAF)
+- R.F. Nifla
+- Nuha Farook
+- Mohammed Isthikan
+
+## Academic Information
+
+- **University:** Uva Wellassa University of Sri Lanka
+- **Faculty:** Faculty of Applied Sciences
+- **Department:** Department of Computer Science and Informatics
+- **Degree:** BSc (Hons) in Computer Science and Technology
+- **Academic Year:** Second Year – Second Semester
+- **Project Type:** University Group Project
