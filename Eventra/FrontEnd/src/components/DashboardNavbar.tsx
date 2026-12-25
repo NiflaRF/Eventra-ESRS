@@ -130,27 +130,36 @@ export const DashboardNavbar: React.FC<DashboardNavbarProps> = ({
                 )}
               </button>
             </div>
-            {/* Profile Dropdown */}
+                        {/* Profile Dropdown */}
             <div className="relative">
               <button
+                type="button"
                 onClick={() => setIsProfileDropdownOpen((open) => !open)}
-                className="flex items-center space-x-3 p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
+                aria-expanded={isProfileDropdownOpen}
+                aria-label="Toggle profile menu"
+                className="flex items-center space-x-3 p-2 text-white hover:bg-white/10 rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <span className="bg-black/50 text-white font-bold rounded-full w-9 h-9 flex items-center justify-center text-base">
                   {initials}
                 </span>
-                <div className="hidden sm:block text-left">
-                  <span className="font-semibold text-gray-900 leading-tight">
+
+                <span className="hidden sm:block text-left">
+                  <span className="block font-semibold text-white leading-tight">
                     {user?.name || "User"}
                   </span>
-                  <span className="block text-xs text-gray-500 leading-tight">{role}</span>
-                </div>
+
+                  <span className="block text-xs text-gray-200 leading-tight">
+                    {role}
+                  </span>
+                </span>
               </button>
+
               {isProfileDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors duration-200"
                   >
                     <LogOut size={16} className="mr-3" />
                     Logout

@@ -9,23 +9,21 @@ import "../App.css";
 const features = [
   {
     title: "Venues and Events",
-    description: "Easily search university venues for seminars, cultural, and academic events.",
-    
+    description: "Find and book university venues for seminars, cultural activities, and academic events.",
+
   },
   {
-    title: "Bookins and Event Plannings",
-    description: "Streamline bookings and event plannings with our step-by-step workflow tools.",
-    
+    title: "Bookings and Event Planning",
+    description: "Manage venue bookings and plan events with a guided, step-by-step process.",
   },
   {
     title: "Support and Services",
-    description: "Admins  can manage requests and resources efficiently.",
-    
+    description: "Manage service requests and coordinate resources for university events.",
+
   },
   {
-    title: "Role-based Dashboards",
-    description: "Personalized dashboards for students, admins, Vice Chancellor, Administration of UWU and more..",
-    
+    title: "Role-Based Dashboards",
+    description: "Access personalized dashboards based on your university role and permissions.",
   },
 ];
 
@@ -104,8 +102,8 @@ const Home = () => {
       >
         <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
           <h1 className="text-4xl md:text-6xl font-extrabold mb-4 drop-shadow-lg text-center text-white">
-            Seamless Venue Booking,<br />
-            Make your Event happen
+            Seamless Venue Booking.<br />
+            Make Your Event Happen.
           </h1>
           {/* Subheading moved to the bottom of the hero section */}
         </div>
@@ -134,19 +132,61 @@ const Home = () => {
           zIndex: 1,
         }} />
         <div className="relative z-10 max-w-7xl mx-auto">
-          <h1 className="text-4xl font-bold text-center mb-4 text-white">Take a look here...</h1>
-          <p className="text-center text-gray-200 mb-10 text-lg">UNLOCK   SPACES  FOR  EVERY  EVENT  -  ALL  IN  ONE  PLACE  INSTANTLY</p>
+          <h2 className="text-4xl font-bold text-center mb-4 text-white">
+            Explore Our Features
+          </h2>
+
+          <p className="text-center text-gray-200 mb-10 text-lg">
+            Discover venues, manage bookings, and plan your university events in one place.
+          </p>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-black bg-opacity-70 rounded-2xl shadow-lg hover:shadow-2xl transition p-6 flex flex-col items-center text-center border border-gray-900">
+              <div
+                key={idx}
+                className="bg-black bg-opacity-70 rounded-2xl shadow-lg hover:shadow-2xl transition p-6 flex flex-col items-center text-center border border-gray-900"
+              >
                 <div className="w-full h-40 mb-4 rounded-xl overflow-hidden bg-gray-200 flex items-center justify-center">
-                  {idx === 0 && <img src="/Open Air Theater.jpg" alt="Venues and Events" className="object-cover w-full h-full" />}
-                  {idx === 1 && <img src="/Planning.jpg" alt="Bookings and Event Plannings" className="object-cover w-full h-full" />}
-                  {idx === 2 && <img src="/Support and service.png" alt="Support and Services" className="object-cover w-full h-full" />}
-                  {idx === 3 && <img src="/Dashboard.jpg" alt="Role-based Dashboards" className="object-cover w-full h-full" />}
+                  {idx === 0 && (
+                    <img
+                      src="/Open Air Theater.jpg"
+                      alt="Venues and Events"
+                      className="object-cover w-full h-full"
+                    />
+                  )}
+
+                  {idx === 1 && (
+                    <img
+                      src="/Planning.jpg"
+                      alt="Bookings and Event Planning"
+                      className="object-cover w-full h-full"
+                    />
+                  )}
+
+                  {idx === 2 && (
+                    <img
+                      src="/Support and service.png"
+                      alt="Support and Services"
+                      className="object-cover w-full h-full"
+                    />
+                  )}
+
+                  {idx === 3 && (
+                    <img
+                      src="/Dashboard.jpg"
+                      alt="Role-Based Dashboards"
+                      className="object-cover w-full h-full"
+                    />
+                  )}
                 </div>
-                <h3 className="text-xl font-bold mb-2 text-white">{feature.title}</h3>
-                <p className="text-gray-100 font-medium mb-2">{feature.description}</p>
+
+                <h3 className="text-xl font-bold mb-2 text-white">
+                  {feature.title}
+                </h3>
+
+                <p className="text-gray-100 font-medium mb-2">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
@@ -190,9 +230,9 @@ const Home = () => {
             <Link to="/about" className="hover:underline text-white">About Us</Link>
             <Link to="/contact" className="hover:underline text-white">Contact Us</Link>
             <Link to="/terms" className="hover:underline text-white">Terms & Conditions</Link>
-            <Link to="/privacy-policy" className="hover:underline text-white">Privacy & Policy</Link>
+            <Link to="/privacy-policy" className="hover:underline text-white">Privacy Policy</Link>
           </div>
-          
+
           <div className="text-sm text-center text-white">&copy; 2025 Eventra. All rights reserved.</div>
         </div>
       </footer>
