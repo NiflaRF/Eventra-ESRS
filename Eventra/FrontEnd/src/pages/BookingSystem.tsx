@@ -35,6 +35,7 @@ const BookingSystem: React.FC = () => {
   const [selectedVenue, setSelectedVenue] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [success, setSuccess] = useState('');
 
   const [bookingForm, setBookingForm] = useState({
@@ -81,14 +82,14 @@ const BookingSystem: React.FC = () => {
   const fetchUserBookings = async () => {
     setIsLoading(true);
     setError('');
-    
+
     try {
       // Fetch user's bookings from backend
       const bookingsResponse = await apiService.getBookings({
         user_id: parseInt(user?.id || '0'),
         status: undefined // Get all bookings
       });
-      
+
       if (bookingsResponse.success) {
         setBookings(bookingsResponse.data || []);
       }
@@ -107,30 +108,50 @@ const BookingSystem: React.FC = () => {
 
   const handleBookingSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
+    // Clear previous form messages
+    setFormError('');
+    setSuccess('');
+
+    // Validate event title
+    const eventTitle = bookingForm.event_title.trim();
+
+    if (!eventTitle) {
+      setFormError('Please enter a valid event title.');
+      return;
+    }
+
+    // Validate participant count
+    const participants = Number(bookingForm.participants);
+
+    if (!Number.isSafeInteger(participants) || participants < 1) {
+      setFormError('Please enter a positive whole number of participants.');
+      return;
+    }
+
     try {
       const bookingData = {
-        venue_id: parseInt(bookingForm.venue_id),
-        event_title: bookingForm.event_title,
+        venue_id: parseInt(bookingForm.venue_id, 10),
+        event_title: eventTitle,
         description: bookingForm.description,
         date: bookingForm.date,
         time: bookingForm.time,
-        participants: parseInt(bookingForm.participants),
+        participants,
         facilities: bookingForm.facilities
       };
 
-      console.log('Submitting booking data:', bookingData);
       const response = await apiService.createBooking(bookingData);
-      console.log('Booking response:', response);
-      
+
       if (response.success) {
-        // Show success message
-        setError(''); // Clear any previous errors
+        setFormError('');
         setSuccess('Booking created successfully!');
-        
+
         // Refresh bookings list
         await fetchUserBookings();
+
+        // Close and reset the booking form
         setShowBookingForm(false);
+
         setBookingForm({
           venue_id: '',
           event_title: '',
@@ -140,15 +161,15 @@ const BookingSystem: React.FC = () => {
           participants: '',
           facilities: []
         });
-        
+
         // Clear success message after 3 seconds
         setTimeout(() => setSuccess(''), 3000);
       } else {
-        setError(response.message || 'Failed to create booking');
+        setFormError(response.message || 'Failed to create booking.');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error creating booking:', error);
-      setError('Failed to create booking. Please try again.');
+      setFormError('Failed to create booking. Please try again.');
     }
   };
 
@@ -156,7 +177,7 @@ const BookingSystem: React.FC = () => {
     if (window.confirm('Are you sure you want to cancel this booking?')) {
       try {
         const response = await apiService.cancelBooking(parseInt(bookingId));
-        
+
         if (response.success) {
           setSuccess('Booking cancelled successfully!');
           // Refresh bookings list to show updated status
@@ -177,7 +198,7 @@ const BookingSystem: React.FC = () => {
     const updatedFacilities = bookingForm.facilities.includes(facility)
       ? bookingForm.facilities.filter(f => f !== facility)
       : [...bookingForm.facilities, facility];
-    
+
     setBookingForm({ ...bookingForm, facilities: updatedFacilities });
   };
 
@@ -218,7 +239,10 @@ const BookingSystem: React.FC = () => {
             <h1 className="text-3xl font-bold text-white">Booking System</h1>
             <p className="text-white mt-2">Search and book venues for your events</p>
             <button
-              onClick={() => setShowBookingForm(true)}
+              onClick={() => {
+                setFormError('');
+                setShowBookingForm(true);
+              }}
               className="mt-4 bg-gray-800/80 hover:bg-gray-900 text-white flex items-center px-6 py-2 rounded-lg font-medium transition-colors"
             >
               <Plus size={20} className="mr-2" />
@@ -247,18 +271,16 @@ const BookingSystem: React.FC = () => {
               {availableVenues.map((venue) => (
                 <div
                   key={venue.id}
-                  className={`border rounded-lg p-4 cursor-pointer transition-all duration-200 bg-gray-800/70 text-white ${
-                    venue.available 
-                      ? 'border-green-400' 
+                  className={`border rounded-lg p-4 cursor-pointer transition-all duration-200 bg-gray-800/70 text-white ${venue.available
+                      ? 'border-green-400'
                       : 'border-red-400 opacity-50'
-                  }`}
+                    }`}
                   onClick={() => venue.available && setSelectedVenue(venue.name)}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-semibold text-white">{venue.name}</h3>
-                    <span className={`px-2 py-1 text-xs rounded-full ${
-                      venue.available ? 'bg-green-700 text-white' : 'bg-red-700 text-white'
-                    }`} style={{ color: '#fff' }}>
+                    <span className={`px-2 py-1 text-xs rounded-full ${venue.available ? 'bg-green-700 text-white' : 'bg-red-700 text-white'
+                      }`} style={{ color: '#fff' }}>
                       {venue.available ? 'Available' : 'Booked'}
                     </span>
                   </div>
@@ -270,6 +292,7 @@ const BookingSystem: React.FC = () => {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
+                        setFormError('');
                         setBookingForm({ ...bookingForm, venue_id: venue.id });
                         setShowBookingForm(true);
                       }}
@@ -375,6 +398,15 @@ const BookingSystem: React.FC = () => {
                   </div>
 
                   <form onSubmit={handleBookingSubmit} className="space-y-6">
+                    {/* Booking form validation feedback */}
+                    {formError && (
+                      <div
+                        role="alert"
+                        className="rounded-lg border border-red-400 bg-red-900/50 px-4 py-3 text-sm text-red-100"
+                      >
+                        <p className="font-medium">{formError}</p>
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-white mb-2">
@@ -382,7 +414,7 @@ const BookingSystem: React.FC = () => {
                         </label>
                         <select
                           value={bookingForm.venue_id}
-                          onChange={(e) => setBookingForm({...bookingForm, venue_id: e.target.value})}
+                          onChange={(e) => setBookingForm({ ...bookingForm, venue_id: e.target.value })}
                           className="bg-gray-800/70 text-white border border-gray-600 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-300"
                           required
                         >
@@ -400,7 +432,7 @@ const BookingSystem: React.FC = () => {
                         <input
                           type="text"
                           value={bookingForm.event_title}
-                          onChange={(e) => setBookingForm({...bookingForm, event_title: e.target.value})}
+                          onChange={(e) => setBookingForm({ ...bookingForm, event_title: e.target.value })}
                           className="bg-gray-800/70 text-white border border-gray-600 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-300"
                           placeholder="Enter event title"
                           required
@@ -414,7 +446,7 @@ const BookingSystem: React.FC = () => {
                       </label>
                       <textarea
                         value={bookingForm.description}
-                        onChange={(e) => setBookingForm({...bookingForm, description: e.target.value})}
+                        onChange={(e) => setBookingForm({ ...bookingForm, description: e.target.value })}
                         className="bg-gray-800/70 text-white border border-gray-600 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-300"
                         rows={3}
                         placeholder="Describe your event"
@@ -430,7 +462,7 @@ const BookingSystem: React.FC = () => {
                         <input
                           type="date"
                           value={bookingForm.date}
-                          onChange={(e) => setBookingForm({...bookingForm, date: e.target.value})}
+                          onChange={(e) => setBookingForm({ ...bookingForm, date: e.target.value })}
                           className="bg-gray-800/70 text-white border border-gray-600 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-300"
                           required
                         />
@@ -444,7 +476,7 @@ const BookingSystem: React.FC = () => {
                           <input
                             type="time"
                             value={bookingForm.time}
-                            onChange={(e) => setBookingForm({...bookingForm, time: e.target.value})}
+                            onChange={(e) => setBookingForm({ ...bookingForm, time: e.target.value })}
                             className="bg-gray-800/70 text-white border border-gray-600 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-300 pr-10"
                             required
                           />
@@ -461,7 +493,7 @@ const BookingSystem: React.FC = () => {
                         <input
                           type="number"
                           value={bookingForm.participants}
-                          onChange={(e) => setBookingForm({...bookingForm, participants: e.target.value})}
+                          onChange={(e) => setBookingForm({ ...bookingForm, participants: e.target.value })}
                           className="bg-gray-800/70 text-white border border-gray-600 rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-300"
                           placeholder="Number of participants"
                           min="1"
